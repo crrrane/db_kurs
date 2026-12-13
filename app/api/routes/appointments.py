@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, status, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -66,3 +66,13 @@ def list_appointments(
 
     stmt = stmt.limit(limit).offset(offset)
     return db.scalars(stmt).all()
+
+@router.get("/{appointment_id}", response_model=AppointmentOut)
+def get_appointment(appointment_id: int, db: Session = Depends(get_db)):
+    appointment = db.get(Appointment, appointment_id)
+    if appointment is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Запись {appointment_id} не найдена",
+        )
+    return appointment

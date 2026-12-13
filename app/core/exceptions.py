@@ -1,4 +1,4 @@
-from fastapi import Request
+from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 
@@ -24,14 +24,7 @@ def _pg_detail(exc: IntegrityError) -> tuple[str | None, str | None]:
 
 
 async def integrity_error_handler(request: Request, exc: IntegrityError):
-    """Глобальный обработчик IntegrityError.
-
-    Маппинг SQLSTATE:
-      - 23505 (unique_violation)      -> 409 Conflict
-      - 23503 (foreign_key_violation) -> 422 Unprocessable Entity
-      - 23514 (check_violation)       -> 422 (бизнес-правило / триггер)
-      - прочее                        -> 500
-    """
+    """Глобальный обработчик IntegrityError."""
     sqlstate, message = _pg_detail(exc)
 
     if sqlstate == "23505":
@@ -53,4 +46,12 @@ async def integrity_error_handler(request: Request, exc: IntegrityError):
     return JSONResponse(
         status_code=500,
         content={"detail": "Ошибка базы данных", "sqlstate": sqlstate, "db_message": message},
+    )
+
+
+async def http_exception_handler(request: Request, exc: HTTPException):
+    """Единый формат HTTP-ошибок: {"detail": "..."}."""
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail},
     )
