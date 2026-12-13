@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+
+# Виртуальное окружение
+.venv/
+venv/
+env/
+
+# Настройки IDE
+.vscode/
+.idea/
+*.swp
+
+# Переменные окружения (секреты!)
+.env
+.env.local
+
+# Тесты
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Логи
+*.log
+
+# Docker
+postgres_data/
+
+# OS
+.DS_Store
+Thumbs.db
