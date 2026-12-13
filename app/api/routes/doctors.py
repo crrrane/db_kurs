@@ -1,5 +1,5 @@
 # app/api/routes/doctors.py
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -33,3 +33,10 @@ def list_doctors(
         .offset(offset)
     )
     return db.scalars(stmt).all()
+
+@router.get("/{doctor_id}", response_model=DoctorOut)
+def get_doctor(doctor_id: int, db: Session = Depends(get_db)):
+    doctor = db.get(Doctor, doctor_id)
+    if doctor is None:
+        raise HTTPException(status_code=404, detail=f"Врач {doctor_id} не найден")
+    return doctor
